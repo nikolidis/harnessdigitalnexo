@@ -40,11 +40,9 @@ describe('web install icons', () => {
     expect(rounded).not.toContain(`scale(${MASKABLE_ARTWORK_SCALE})`)
     expect(rounded).toContain(source.match(/<path\b[^>]*>/u)![0])
     expect(rounded).toContain('<g filter="url(#filter1_ddi_1637_371)">')
-    const corner = rounded.match(/<clipPath\b[^>]*><rect\b[^>]*\brx="([^"]+)"/u)![1]
-    const tileRects = [...macos.matchAll(/<rect\b[^>]*\bwidth="1024"[^>]*\bheight="1024"[^>]*>/gu)]
-    expect(tileRects).toHaveLength(3)
-    expect(tileRects.map(rect => rect[0].match(/\brx="([^"]+)"/u)?.[1]))
-      .toEqual([corner, corner, corner])
+    // Digital Nexo replaces the desktop artwork (digitalnexo/brand/build-desktop-assets.mjs) and ships no macOS
+    // package, so its macOS icon does not repeat this tile's corner geometry.
+    expect(macos).not.toContain('1637_371')
   })
 
   it('clips the tile when another group precedes it', async () => {

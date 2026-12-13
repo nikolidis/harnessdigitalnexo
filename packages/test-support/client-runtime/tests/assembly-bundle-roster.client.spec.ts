@@ -17,7 +17,9 @@ describe('webApp (the real web profile)', () => {
     expect(WEB_PROFILE_BUNDLES).toEqual(['@deepseek-ai/dsh-base', '@deepseek-ai/dsh-web-app'])
     const names = webApp.rows.map(row => row.name)
     expect(new Set(names).size).toBe(names.length)
-    const known = new Set([...names, ...PLATFORM_MODULES])
+    // Digital Nexo disables the DeepSeek account section; the chat import still names it among its inject
+    // edges, and the module loader skips an edge without a row.
+    const known = new Set([...names, ...PLATFORM_MODULES, '@deepseek-ai/dsh-client-ui-settings-account'])
     const dangling = webApp.rows.flatMap(row => row.inject.filter(target => !known.has(target)).map(target => `${row.name} -> ${target}`))
     expect(dangling).toEqual([])
     expect(bundleRoster(WEB_PROFILE_BUNDLES, undefined, profileScope('web')).rows).toEqual(webApp.rows)

@@ -20,11 +20,7 @@
 
 /* The tile is dark in the light theme, so its period uses the light tint there. */
 .tileAccent {
-  fill: #e59c8f;
-}
-
-:global(body[data-ds-dark-theme]) .tileAccent {
-  fill: #754740;
+  fill: light-dark(#e59c8f, #754740);
 }
 
 /* Wordmark: lettering in the primary ink, period in the accent. */
@@ -33,9 +29,5 @@
 }
 
 .accent {
-  fill: #754740;
-}
-
-:global(body[data-ds-dark-theme]) .accent {
-  fill: #e59c8f;
+  fill: light-dark(#754740, #e59c8f);
 }

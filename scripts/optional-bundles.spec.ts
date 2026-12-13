@@ -315,9 +315,10 @@ describe('optional bundles', () => {
 })
 
 describe('Desktop remote configuration delivery', () => {
-  it('enables the private row by default and omits it from the Web profile', () => {
+  it('mounts the private row, which the Digital Nexo layer disables, and omits it from the Web profile', () => {
+    // apps/desktop-host/digitalnexo.patch.yml: this distribution polls no DeepSeek configuration endpoint.
     expect(composeEntries(profileLayers('desktop')).find(row => row.id === 'remote-config'))
-      .toMatchObject({ name: '@deepseek-ai/dsh-remote-config', disabled: false })
+      .toMatchObject({ name: '@deepseek-ai/dsh-remote-config', disabled: true })
     expect(composeEntries(profileLayers('web')).some(row => row.id === 'remote-config')).toBe(false)
   })
   it('allows a profile override to disable retrieval', () => {

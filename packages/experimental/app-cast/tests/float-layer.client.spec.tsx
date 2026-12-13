@@ -105,7 +105,7 @@ it('shows a starting capture as loading and a failed capture with its reason and
   expect(screen.getByRole('button', { name: 'Close Application cast' })).toBeTruthy()
   for (const title of ['c', 'd', 'e']) expect(placement(panel(`App · ${title}`)).slice(2)).toEqual(['360px', '202.5px'])
   const alert = (title: string) => within(panel(`App · ${title}`)).getByRole('alert')
-  expect(alert('c').textContent).toContain('Allow Screen Recording for DSH Computer Use')
+  expect(alert('c').textContent).toContain('Allow Screen Recording for Digital Nexo Computer Use')
   const surface = alert('c').parentElement!
   const capture = vi.fn()
   surface.setPointerCapture = capture

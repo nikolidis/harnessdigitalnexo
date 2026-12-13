@@ -47,6 +47,9 @@ export function instrument(page, local = []) {
  */
 const SECTION_READY = { 'Complementos integrados': /\btool-fs\b/ }
 
+/** Control de la pagina Complementos que solo aparece cuando ya ha llegado del Host la lista de paquetes. */
+const PLUGINS_READY = /^Ver Bucle de agente$/
+
 /**
  * Recorre una pagina ya abierta: avisos de primer arranque, una conversacion completa con el modelo
  * simulado, trayectoria, menus del compositor, ajustes, complementos y tareas.
@@ -118,7 +121,10 @@ export async function walkPage(page, { answer, shot = async () => {} }) {
     await page.waitForTimeout(700)
   }
 
-  if (await click('Complementos', { exact: true })) await record('complementos')
+  if (await click('Complementos', { exact: true })) {
+    await page.getByRole('button', { name: PLUGINS_READY }).first().waitFor({ state: 'visible', timeout: 15_000 }).catch(() => {})
+    await record('complementos')
+  }
   if (await click('Tareas de automatización', { exact: true })) await record('tareas')
   if (await click('Más', { exact: true })) { await record('mas'); await escape() }
   return { title, notices, answered, surfaces, missing }

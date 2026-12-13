@@ -137,7 +137,7 @@ ballena que el original dibuja al hacer clic en la pantalla de inicio vacía.
 
 Comparada en un navegador con el original en la misma versión
 (`digitalnexo/tools/compare-ui.mjs`: inicio, una conversación completa, trayectoria,
-menús del compositor, ajustes, complementos y tareas; 507 controles en 14 pantallas),
+menús del compositor, ajustes, complementos y tareas; 493 controles en 13 pantallas),
 la interfaz solo difiere en eso: donde el original tiene el menú de cuenta («Más»:
 Configuración, Comentarios, Iniciar sesión) aquí está directamente **Configuración**;
 no están los 👍/👎, la orden «Comentarios», el interruptor de subir el registro de
