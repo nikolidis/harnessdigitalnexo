@@ -62,9 +62,9 @@ export function DigitalNexoBrandName() {
 }
 
 /**
- * Render the Digital Nexo mark before the blank-session headline. The host's
- * mark class carries the fish swim animation, so this occupant keeps its own
- * static presentation instead of adopting it.
+ * Render the Digital Nexo mark before the blank-session headline. The hero
+ * passes only the edge size and keeps its color, overflow and hover sway for its
+ * own fallback mark, so this occupant has a static presentation.
  * @param props - Host-supplied mark presentation.
  * @returns the Digital Nexo tile.
  */

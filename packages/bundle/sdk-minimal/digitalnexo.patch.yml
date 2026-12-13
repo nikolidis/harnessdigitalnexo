@@ -2,7 +2,7 @@
 #
 # This profile is the one shipped composition that does NOT build on dsh-base, so
 # the base layer's removals do not reach it: it states its whole tree itself, and
-# that tree names DeepSeek directly. The same three removals are repeated here.
+# that tree names DeepSeek directly. Its DeepSeek rows are switched off here too.
 #
 # This profile mounts no settings and no credential store, so a route's key is
 # read from the process environment ($MISTRAL_API_KEY below). An SDK client that
@@ -18,6 +18,10 @@
   disabled: true
 
 - id: plugin-package-inventory-deepseek
+  disabled: true
+
+# DeepSeek request authentication, used only by the native DeepSeek route below.
+- id: deepseek-auth
   disabled: true
 
 # ── Model route ─────────────────────────────────────────────────────────────

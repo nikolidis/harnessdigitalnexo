@@ -4,7 +4,7 @@ Esta es una distribución de [DeepSeek Harness](https://github.com/deepseek-ai/d
 (`dsh`) con la marca Digital Nexo y sin los servicios de DeepSeek. El motor es el
 del proyecto original, licencia MIT, sin tocar su arquitectura.
 
-- **Base:** etiqueta `dsh-v0.2.2-rc.5`, commit `9c2670d3bce5275e0d1610272958121af87787bb`
+- **Base:** etiqueta `dsh-v0.3.0-rc.1`, commit `bb6cdc38265d7e445b9ae6e18ff025cc918a9b87`
   (la versión vigente está siempre en [`digitalnexo/UPSTREAM`](digitalnexo/UPSTREAM)).
 - **Rama `upstream`:** el original en esa etiqueta, sin ningún cambio nuestro salvo
   que no lleva `.github/workflows` (son la integración continua de DeepSeek: aquí no
@@ -40,7 +40,7 @@ Los instaladores están en la [última versión publicada](https://github.com/ni
 |---|---|---|
 | Windows 10 y 11 (64 bits) | `Digital-Nexo-Windows-x64-Setup.exe` | Abrirlo. No está firmado: SmartScreen avisa y hay que pulsar **Más información → Ejecutar de todas formas**. Se instala para el usuario, sin administrador, en `%LOCALAPPDATA%\Programs\Digital Nexo` |
 | Ubuntu, Debian y derivadas | `Digital-Nexo-Linux-amd64.deb` | `sudo apt install ./Digital-Nexo-Linux-amd64.deb`. Queda en el menú y como orden `digitalnexo` |
-| Otras distribuciones Linux | `Digital-Nexo-Linux-x86_64.AppImage` | `chmod +x` y abrirla. Necesita FUSE 2 (`libfuse2`) |
+| Otras distribuciones Linux | `Digital-Nexo-Linux-x86_64.AppImage` | `chmod +x` y abrirla. Si no arranca, instalar FUSE 2 (`libfuse2`) |
 
 Es la aplicación de escritorio del original (Electron con la interfaz web completa y su
 propio Node, Python y pnpm dentro) con estos cambios:
@@ -54,9 +54,14 @@ propio Node, Python y pnpm dentro) con estos cambios:
   Digital Nexo, como la versión web.
 - **Sin actualizaciones automáticas:** el canal de actualización y la política de
   actualización obligatoria eran servidores de DeepSeek. El menú no ofrece «Buscar
-  actualizaciones»; para actualizar se instala la versión nueva encima.
-- **Linux** es un destino nuevo: el original solo publica Windows y macOS. Para que
-  funcione lleva una corrección propia en `packages/document/office-kit/src/locate.ts`:
+  actualizaciones» ni Configuración el canal; para actualizar se instala la versión nueva encima.
+- **Sin configuración remota:** el original consulta cada 20 minutos
+  `harness.deepseek.com` con un identificador anónimo de la instalación
+  (`remote-config`, desde la `0.3.0-rc.1`); aquí lo apaga
+  `apps/desktop-host/digitalnexo.patch.yml`.
+- **Linux:** desde la `0.3.0-rc.1` el original también empaqueta una AppImage; Digital
+  Nexo le añade el `.deb` y su propia identidad. Lleva además una corrección propia en
+  `packages/document/office-kit/src/locate.ts`:
   en Linux no hay motor nativo de LibreOffice y se usa el WASM, pero dentro del archivo
   ASAR de Electron la comprobación de paquetes confundía «no existe» con «instalado a
   medias» y no dejaba llegar a él (Electron devuelve `null` donde Node devuelve
@@ -116,6 +121,7 @@ actualices, los conflictos salen en esos archivos en vez de desaparecer sin avis
 | `otel` y `session-telemetry-otel` | Subían la conversación a `dsh-otel-collector.deepseeksvc.com` al dar feedback |
 | Buscador DeepSeek (`web-search-deepseek`, `web-deepseek-api`) | Búsqueda web atada a la clave de DeepSeek |
 | `command-feedback` (`/feedback`) | Solo servía para disparar esa subida |
+| `deepseek-auth` | Elige la clave o la sesión de DeepSeek para cada petición a una API de DeepSeek; todo lo que la usa está apagado, y así tampoco puede arrancar el reconocimiento de voz en la nube de DeepSeek si se activa la entrada de voz |
 
 El modelo por defecto pasa de `deepseek-flash` a `mistral-large-latest`. Mientras no
 haya clave configurada, el selector pide elegir modelo, igual que hace el original
@@ -204,7 +210,7 @@ punto en el color de acento). Ver `digitalnexo/brand/README.md` para regenerarlo
 
 ## Actualizar desde el original
 
-El procedimiento completo, probado en cada versión desde la `rc.1` hasta la `rc.5`, está en
+El procedimiento completo, probado en cada versión desde la `rc.1` de la 0.2.2 hasta la `0.3.0-rc.1`, está en
 [`digitalnexo/ACTUALIZAR.md`](digitalnexo/ACTUALIZAR.md). En corto: se importa la
 etiqueta nueva en `upstream`, se fusiona en una rama de trabajo, se vuelve a aplicar
 la marca con `digitalnexo/tools/brand-text.mjs`, y `main` solo avanza si compila, si

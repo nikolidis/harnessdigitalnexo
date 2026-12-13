@@ -3,9 +3,8 @@
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import * as yaml from 'js-yaml'
 import { describe, expect, it } from 'vitest'
-import { entryListSchema } from '@deepseek-ai/cordis-plugin-include'
+import { parseEntryYaml } from '@deepseek-ai/cordis-plugin-include'
 
 describe('dsh-acp-app bundle', () => {
   it('declares startup-gated ACP serving without overriding base HMR policy', () => {
@@ -18,10 +17,7 @@ describe('dsh-acp-app bundle', () => {
     // case is about the project's layer, which stays first.
     expect(manifest.dsh?.bundle?.patch).toEqual(['./cordis.patch.yml', './digitalnexo.patch.yml'])
     expect(manifest.dependencies).toHaveProperty('@deepseek-ai/dsh-acp')
-    const patches = yaml.load(
-      readFileSync(resolve(root, 'cordis.patch.yml'), 'utf8'),
-      { schema: entryListSchema },
-    ) as Array<{
+    const patches = parseEntryYaml(readFileSync(resolve(root, 'cordis.patch.yml'), 'utf8')) as Array<{
       id?: string
       disabled?: boolean
       insert?: Array<{ config?: { model?: string; provider?: string }; id?: string; inject?: string[]; name?: string }>

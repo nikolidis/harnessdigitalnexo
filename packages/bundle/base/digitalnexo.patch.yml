@@ -35,6 +35,14 @@
 - id: plugin-package-inventory-deepseek
   disabled: true
 
+# Picks the DeepSeek API key or the account sign-in for each request to a DeepSeek
+# API. Its consumers (the native routes, DeepSeek search and fetch, and the
+# experimental DeepSeek speech providers) are all off or opt-in; with the service
+# off, an opt-in DeepSeek consumer such as the voice input's cloud recognizer
+# cannot start either.
+- id: deepseek-auth
+  disabled: true
+
 # The stock default points at the removed `deepseek-official` route. Mistral is
 # the provider Digital Nexo deploys; the route appears once its API key is added
 # under Settings → Models, and until then the composer asks the user to pick a

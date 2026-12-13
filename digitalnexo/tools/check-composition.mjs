@@ -2,6 +2,8 @@
 // Comprueba que los perfiles que distribuye Digital Nexo siguen sin ningun servicio de DeepSeek.
 //
 // Compone cada perfil con `dsh --profile <p> --dump-default-config` y falla si:
+// (el de escritorio, que solo crea la aplicacion Electron, se compone con sus mismos
+// paquetes de perfil, `dsh-base`, `dsh-web-app` y el paquete privado `dsh-desktop-host`)
 //   - una fila que la capa Digital Nexo desactiva vuelve a estar activa o ya no existe
 //     (el proyecto original la renombro: hay que actualizar `digitalnexo.patch.yml`);
 //   - aparece activa una fila de DeepSeek, telemetria, analitica o comentarios que no
@@ -18,15 +20,21 @@
 // Uso:  node digitalnexo/tools/check-composition.mjs [--write]
 
 import { spawnSync } from 'node:child_process'
-import { mkdtempSync, readFileSync, writeFileSync, existsSync, rmSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync, existsSync, rmSync, symlinkSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..')
 const write = process.argv.includes('--write')
-const PROFILES = ['web', 'headless', 'acp', 'sdk', 'sdk-minimal']
-const LAYERS = ['base', 'web-app', 'acp-app', 'sdk-minimal'].map((b) => `packages/bundle/${b}/digitalnexo.patch.yml`)
+const PROFILES = ['web', 'headless', 'acp', 'sdk', 'sdk-minimal', 'desktop']
+const LAYERS = [
+  ...['base', 'web-app', 'acp-app', 'sdk-minimal'].map((b) => `packages/bundle/${b}/digitalnexo.patch.yml`),
+  'apps/desktop-host/digitalnexo.patch.yml',
+]
+// La orden `dsh` reserva el nombre `desktop` a la aplicacion Electron: se compone con otro nombre.
+const DESKTOP_PROFILE = 'dn-desktop'
+const DESKTOP_BUNDLES = ['@deepseek-ai/dsh-base', '@deepseek-ai/dsh-web-app', '@deepseek-ai/dsh-desktop-host']
 const BASELINE = join(root, 'digitalnexo', 'composition-baseline.json')
 const SUSPECT = /deepseek|account|otel|telemetry|analytics|feedback/
 // Filas activas cuyo nombre coincide con SUSPECT pero no hablan con DeepSeek. Cada una con su motivo.
@@ -89,9 +97,24 @@ const notes = []
 const seenOff = new Set()
 const snapshot = {}
 const home = mkdtempSync(join(tmpdir(), 'dn-composition-'))
+/** Perfil de escritorio como lo crea la aplicacion, con el paquete privado del Host enlazado desde el repositorio. */
+function desktopProfile(dshHome) {
+  const dir = join(dshHome, 'profiles', DESKTOP_PROFILE)
+  mkdirSync(join(dir, 'node_modules', '@deepseek-ai'), { recursive: true })
+  symlinkSync(join(root, 'apps', 'desktop-host'), join(dir, 'node_modules', '@deepseek-ai', 'dsh-desktop-host'), 'dir')
+  const version = JSON.parse(readFileSync(join(root, 'apps', 'desktop-host', 'package.json'), 'utf8')).version
+  writeFileSync(join(dir, 'package.json'), `${JSON.stringify({
+    name: `dsh-profile-${DESKTOP_PROFILE}`, private: true, version: '0.0.0',
+    dependencies: { '@deepseek-ai/dsh-desktop-host': version }, dsh: { profile: { bundles: DESKTOP_BUNDLES } },
+  }, null, 2)}\n`)
+  return ['--profile', DESKTOP_PROFILE, '--dump-config']
+}
+
 for (const profile of PROFILES) {
-  const run = spawnSync(process.execPath, ['--import', 'tsx/esm', 'apps/cli/src/bin.ts', '--profile', profile, '--dump-default-config'], {
-    cwd: root, encoding: 'utf8', env: { ...process.env, DSH_HOME: join(home, profile) }, maxBuffer: 64 * 1024 * 1024,
+  const dshHome = join(home, profile)
+  const args = profile === 'desktop' ? desktopProfile(dshHome) : ['--profile', profile, '--dump-default-config']
+  const run = spawnSync(process.execPath, ['--import', 'tsx/esm', 'apps/cli/src/bin.ts', ...args], {
+    cwd: root, encoding: 'utf8', env: { ...process.env, DSH_HOME: dshHome }, maxBuffer: 64 * 1024 * 1024,
   })
   if (run.status !== 0) { problems.push(`${profile}: no se pudo componer (salida ${run.status}): ${run.stderr.trim().split('\n').at(-1)}`); continue }
   if (run.stderr.trim()) problems.push(`${profile}: la composicion escribio avisos:\n${run.stderr.trim()}`)
@@ -108,9 +131,10 @@ for (const profile of PROFILES) {
   }
   const model = list.find((r) => r.id === 'agent-default-model')
   if (model && /provider: deepseek/.test(model.body)) problems.push(`${profile}: el modelo por defecto vuelve a apuntar a DeepSeek`)
-  if (profile === 'web') {
-    if (list.find((r) => r.id === 'ui-brand-digitalnexo')?.state !== 'activa') problems.push('web: falta la fila de marca ui-brand-digitalnexo')
-    if (!/readyRequiresProvider: true/.test(list.find((r) => r.id === 'web')?.body ?? '')) problems.push('web: la fila "web" ha perdido readyRequiresProvider: true')
+  if (profile === 'desktop' && list.find((r) => r.id === 'remote-config')?.state !== 'desactivada') problems.push('desktop: la fila remote-config (configuracion remota de DeepSeek) no esta desactivada')
+  if (profile === 'web' || profile === 'desktop') {
+    if (list.find((r) => r.id === 'ui-brand-digitalnexo')?.state !== 'activa') problems.push(`${profile}: falta la fila de marca ui-brand-digitalnexo`)
+    if (!/readyRequiresProvider: true/.test(list.find((r) => r.id === 'web')?.body ?? '')) problems.push(`${profile}: la fila "web" ha perdido readyRequiresProvider: true`)
   }
 }
 rmSync(home, { recursive: true, force: true })

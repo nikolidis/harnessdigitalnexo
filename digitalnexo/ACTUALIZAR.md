@@ -1,7 +1,7 @@
 # Actualizar Digital Nexo desde DeepSeek Harness
 
 Procedimiento probado: es el que llevó esta distribución de `dsh-v0.2.2-rc.1` a
-`dsh-v0.2.2-rc.5`, versión a versión. La versión que hay ahora está en
+`dsh-v0.3.0-rc.1`, versión a versión. La versión que hay ahora está en
 [`UPSTREAM`](UPSTREAM).
 
 ## Reglas
@@ -127,13 +127,15 @@ Cómo resolver cada conflicto:
 | `packages/client/ui-settings-models/src/onboarding-copy.ts` | Lo del original; si el original cambió su versión del aviso, subir también la de Digital Nexo (`AAAA-MM-DD.digitalnexo.N`) para que el aviso vuelva a mostrarse |
 | `apps/web/index.html`, `apps/web/vite.config.ts`, `apps/web/public/*` | Lo del original, con el título `Digital Nexo` y los iconos de Digital Nexo |
 | Instantáneas `*.snap` | Lo del original y regenerar con `vitest run <prueba> -u`; en el `git diff` solo debe cambiar el nombre del producto |
-| `apps/desktop/src/main.ts`, `welcome-backend.ts`, `preload-app.ts`, `ipc.ts` y `packages/client/ui-settings-models/src/client/index.ts` | Lo del original y volver a poner encima las condiciones de `DESKTOP_DISTRIBUTION` (`git diff upstream~1 main -- <fichero>`). Un sitio nuevo del original que abra la bienvenida, vigile la cuenta o busque actualizaciones lleva la misma condición |
-| `apps/desktop/scripts/*` (`electron-builder-config.mjs`, `package-target.ts`, `desktop-package-environment.mjs`, `desktop-build-paths.*`, `prepare-*.ts`, `smoke-packaged-runtime.ts`, `pack-local-packages.ts`, `retain-desktop-ci.ts`) y `apps/desktop/cli/dsh*` | Lo del original y volver a aplicar la identidad de Digital Nexo, el destino `linux-x64` (solo sin firmar) y el empaquetado local sin `.env` |
+| `apps/desktop/src/main.ts`, `welcome-backend.ts`, `preload-app.ts`, `ipc.ts` y `packages/client/ui-settings-models/src/client/index.ts` | Lo del original y volver a poner encima las condiciones de `DESKTOP_DISTRIBUTION` (`git diff upstream~1 main -- <fichero>`). Un sitio nuevo del original que abra la bienvenida, vigile la cuenta o busque actualizaciones lleva la misma condición; en la prueba del preload, un caso nuevo que use `api.updates` carga el preload con `importUpdatingPreload()` |
+| `apps/desktop/scripts/*` (`electron-builder-config.mjs`, `package-target.ts`, `desktop-package-environment.mjs`, `desktop-build-paths.mjs`, `smoke-packaged-runtime.ts`, `pack-local-packages.ts`) y `apps/desktop/cli/dsh*` | Desde la `0.3.0-rc.1` el original ya empaqueta `linux-x64` (AppImage): se toma su código y solo se vuelve a aplicar la identidad de Digital Nexo (nombres, `io.digitalnexo.desktop`, ejecutable `digitalnexo`, `.deb` e icono de Linux) y el empaquetado sin firmar sin `.env` ni política de actualización en cualquier plataforma, Windows incluido. `git diff upstream~1 main -- <fichero>` enseña cuánto es |
+| `apps/desktop/tests/installer-packaging.spec.ts` | Lo del original; en el caso de la AppImage, `target: ['AppImage', 'deb']` y `executableName: 'digitalnexo'` |
 | `apps/desktop/src/locale.ts`, `apps/desktop/installer/locales/*.json`, cabeceras `apps/desktop/installer/*.h` | Lo del original; el paso 5 vuelve a poner la marca |
 | `apps/desktop/resources/*`, `apps/desktop/installer/assets/*` | Los de Digital Nexo. Si el original cambia nombres o tamaños, regenerarlos con `node digitalnexo/brand/build-desktop-assets.mjs` |
 | `apps/desktop/tests/*.spec.ts` | Lo del original; el paso 5 cambia los textos. En `main-startup`, `welcome-startup` y `preload-app` volver a poner el simulacro de `distribution.ts` y las pruebas de la distribución de Digital Nexo (`git diff upstream~1 main -- <fichero>`) |
 | `apps/desktop/tests/expected/*` | Lo del original y regenerar con `vitest run <prueba> -u`; en el `git diff` solo debe cambiar el nombre del producto |
-| `apps/desktop-host/package.json` | Lo del original, más las dependencias de Exa y Perplexity |
+| `apps/desktop-host/package.json` | Lo del original, más las dependencias de Exa y Perplexity, y `digitalnexo.patch.yml` en `files` y al final de `dsh.bundle.patch` (el Host de escritorio es un paquete de perfil desde la `0.3.0-rc.1`; su capa apaga `remote-config`). `scripts/check-workspace-constraints.ts` admite ese fichero en la lista de `files` del Host |
+| Pruebas de la composición real que abren Configuración desde el menú de cuenta | Lo del original; si no hay menú de cuenta (`账号菜单`), abrirla con el botón Configuración de la barra lateral, como en `ui-settings-general/tests/groups.client.spec.tsx` |
 | `pnpm-lock.yaml` | Lo del original; el paso 6 lo regenera |
 | `.github/dependabot.yml` | Sigue borrado |
 
@@ -155,6 +157,13 @@ comprobar que compilan y pasan sus pruebas
 Si la interfaz `ctx.web.registerSearchProvider` cambia, se adaptan. `smoke.mjs`
 comprueba que al montarlos se ofrece `web_search`.
 
+Eliminados que no se conservan, para no volver a estudiarlos:
+
+| Paquete | Eliminado en | Por qué no se conserva |
+|---|---|---|
+| `packages/experimental/ptc-runtime-python` | `dsh-v0.3.0-rc.1` | Experimental y sin montar en ningún perfil. El ejecutor de PTC del original (`tool-registry-ptc`) ya no admite runtimes que no sean TypeScript, así que recuperar el paquete no basta: habría que reescribir ese núcleo y el protocolo de arranque. El de Node hace lo mismo |
+| `tool-working-directory`, `client-ui-settings-plugins`, `client-ui-settings-plugin-inventory`, `personalized-recommendations` | `dsh-v0.3.0-rc.1` | Sustituidos por el original: el directorio se cambia con `enter_worktree`/`exit_worktree`, los ajustes de plugins están en la página Complementos y las recomendaciones vienen activas por defecto |
+
 Para conservar un paquete que elimine una versión futura: `git checkout main -- <carpeta>`
 después de la fusión, añadir sus registros, apuntarlo en esta tabla y, si tiene un
 efecto que se pueda comprobar desde fuera, añadirlo a `smoke.mjs`.
@@ -166,7 +175,9 @@ node digitalnexo/tools/brand-text.mjs
 node digitalnexo/tools/check-composition.mjs
 ```
 
-`check-composition` lista las filas que entran y salen y **falla** si una fila que
+`check-composition` compone los perfiles `web`, `headless`, `acp`, `sdk`, `sdk-minimal` y el
+de escritorio (`dsh-base`, `dsh-web-app` y el paquete privado `dsh-desktop-host`, como lo
+crea la aplicación), lista las filas que entran y salen y **falla** si una fila que
 la capa desactiva ha desaparecido (el original la renombró o la quitó: actualizar el
 `digitalnexo.patch.yml` que la nombra) o si aparece activa una fila nueva de
 DeepSeek, cuenta, telemetría o comentarios (desactivarla en la capa; si no habla con

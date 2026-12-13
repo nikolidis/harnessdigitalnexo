@@ -52,6 +52,11 @@ function launch(args, { ready, timeoutMs, env = {} }) {
   })
 }
 
+/** El texto sin los nombres de paquete del original: con ambito (`@deepseek-ai/...`) o cortos (`dsh-...`). */
+function withoutPackageNames(text) {
+  return text.replaceAll('@deepseek-ai/', '').replace(/(?<![A-Za-z0-9-])dsh-[a-z0-9-]*deepseek[a-z0-9-]*/g, '')
+}
+
 /** Nombres de las herramientas declaradas al modelo en la sesion mas reciente del directorio de datos. */
 function declaredTools() {
   const logs = []
@@ -151,8 +156,9 @@ try {
     const mark = icon.ok ? await icon.text() : ''
     if (page.status !== 200) problems.push(`web: la pagina responde ${page.status}`)
     if (title !== 'Digital Nexo') problems.push(`web: el titulo es ${JSON.stringify(title)}`)
-    // `@deepseek-ai/` es el ambito npm de los paquetes del original: aparece en las rutas de los modulos, no en pantalla.
-    if (/deepseek/i.test(html.replaceAll('@deepseek-ai/', ''))) problems.push('web: la pagina inicial nombra a DeepSeek fuera de los nombres de paquete')
+    // `@deepseek-ai/` es el ambito npm de los paquetes del original, y `dsh-deepseek-chat-import` el nombre corto de
+    // uno de ellos: aparecen en las rutas de los modulos que carga la pagina, no en pantalla.
+    if (/deepseek/i.test(withoutPackageNames(html))) problems.push('web: la pagina inicial nombra a DeepSeek fuera de los nombres de paquete')
     if (!icon.ok || !mark.includes('<svg')) problems.push(`web: favicon.svg responde ${icon.status}`)
     if (page.status === 200 && title === 'Digital Nexo' && icon.ok) done.push('web: arranca y sirve la pagina con el titulo y el icono de Digital Nexo')
   }

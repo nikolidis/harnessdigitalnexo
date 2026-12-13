@@ -1,0 +1,13 @@
+# The Digital Nexo layer over the private Desktop Host bundle, applied after
+# ./cordis.patch.yml to the desktop profile only. The web-app and base layers
+# (packages/bundle/*/digitalnexo.patch.yml) already remove the DeepSeek services
+# that the desktop profile shares with the browser surface.
+
+# ── Remote configuration ────────────────────────────────────────────────────
+# Polls https://harness.deepseek.com/api/v0/config every 20 minutes with the
+# Harness-home anonymous id (and a hash of the DeepSeek account id when one is
+# signed in) to recommend an update channel and auto-enable experimental
+# plugins. This distribution has no DeepSeek update channel and no account, and
+# no Host plugin reads the snapshot, so the row never starts.
+- id: remote-config
+  disabled: true

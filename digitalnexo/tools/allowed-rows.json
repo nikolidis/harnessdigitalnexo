@@ -1,1 +1,6 @@
-{}
+{
+ "cli-account": "Servicio genérico de los plugins de CLI de terceros (Feishu, WeCom…): ejecuta el CLI del proveedor y muestra su cuenta en Complementos. No hace nada hasta que un plugin se registra y no habla con DeepSeek.",
+ "mcp-account": "Cuentas OAuth de los conectores MCP de terceros (Linear, Notion) en Complementos, a través del gestor MCP. No habla con DeepSeek.",
+ "ui-connector-account": "Registro y sección de Complementos de las cuentas de esos conectores de terceros. No habla con DeepSeek.",
+ "deepseek-chat-import": "Importa en local, como sesiones, el ZIP de conversaciones que exporta chat.deepseek.com. La importación desde la cuenta necesita la fila deepseek-account, que la capa desactiva, así que el diálogo solo ofrece subir el ZIP."
+}

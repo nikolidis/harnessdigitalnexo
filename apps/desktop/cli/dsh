@@ -11,7 +11,8 @@ while [ -L "$launcher" ]; do
   esac
 done
 resources=$(CDPATH= cd -- "$(dirname -- "$launcher")/../../.." && pwd -P)
-# macOS keeps the executable in Contents/MacOS; Linux packages keep it beside resources/.
-executable="$resources/../MacOS/Digital Nexo"
-[ -x "$executable" ] || executable="$resources/../digitalnexo"
+case "$(uname -s)" in
+  Linux) executable="$resources/../digitalnexo" ;;
+  *) executable="$resources/../MacOS/Digital Nexo" ;;
+esac
 ELECTRON_RUN_AS_NODE=1 exec "$executable" --expose-internals "$resources/app.asar/dsh/node_modules/@deepseek-ai/dsh-desktop-host/lib/cli.js" "$@"
