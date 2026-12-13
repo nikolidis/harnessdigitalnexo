@@ -63,6 +63,11 @@ jobs:
       - name: Instalar dependencias
         run: pnpm install --frozen-lockfile
       - name: Empaquetar
+        # El MSVC de windows-latest (Visual Studio 18) da error con <experimental/coroutine>, que C++/WinRT
+        # usa en C++17 (ayudante nativo de app-cast del original). La definición es la que propone el propio
+        # error y solo silencia ese aviso de obsolescencia; `cl` la toma de la variable CL.
+        env:
+          CL: /D_SILENCE_EXPERIMENTAL_COROUTINE_DEPRECATION_WARNINGS
         run: pnpm run package:desktop:win:x64:unsigned
       - name: Localizar el instalador
         id: instalador

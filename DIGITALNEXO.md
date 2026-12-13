@@ -99,7 +99,9 @@ iconos, el instalador y los paquetes de Linux, en
 
 En local se empaqueta con las mismas órdenes, sin ficheros `.env` de publicación: el
 `.exe` en Windows x64 (el instalador compila un ayudante con Visual C++) y los paquetes
-de Linux en Linux x64.
+de Linux en Linux x64. Con Visual Studio 18, el ayudante nativo de `app-cast` del original
+no compila sin la variable `CL=/D_SILENCE_EXPERIMENTAL_COROUTINE_DEPRECATION_WARNINGS`,
+que es la que pone el flujo `Escritorio`.
 
 ## Qué cambia respecto al original
 
