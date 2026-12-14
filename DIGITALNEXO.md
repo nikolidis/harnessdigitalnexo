@@ -4,7 +4,7 @@ Esta es una distribución de [DeepSeek Harness](https://github.com/deepseek-ai/d
 (`dsh`) con la marca Digital Nexo y sin los servicios de DeepSeek. El motor es el
 del proyecto original, licencia MIT, sin tocar su arquitectura.
 
-- **Base:** etiqueta `dsh-v0.3.0-rc.1`, commit `bb6cdc38265d7e445b9ae6e18ff025cc918a9b87`
+- **Base:** etiqueta `dsh-v0.3.0-rc.2`, commit `3c8592f5417a5cb74e52832ac656260f3a3b58ee`
   (la versión vigente está siempre en [`digitalnexo/UPSTREAM`](digitalnexo/UPSTREAM)).
 - **Rama `upstream`:** el original en esa etiqueta, sin ningún cambio nuestro salvo
   que no lleva `.github/workflows` (son la integración continua de DeepSeek: aquí no
@@ -212,7 +212,7 @@ punto en el color de acento). Ver `digitalnexo/brand/README.md` para regenerarlo
 
 ## Actualizar desde el original
 
-El procedimiento completo, probado en cada versión desde la `rc.1` de la 0.2.2 hasta la `0.3.0-rc.1`, está en
+El procedimiento completo, probado en cada versión desde la `rc.1` de la 0.2.2 hasta la `0.3.0-rc.2`, está en
 [`digitalnexo/ACTUALIZAR.md`](digitalnexo/ACTUALIZAR.md). En corto: se importa la
 etiqueta nueva en `upstream`, se fusiona en una rama de trabajo, se vuelve a aplicar
 la marca con `digitalnexo/tools/brand-text.mjs`, y `main` solo avanza si compila, si

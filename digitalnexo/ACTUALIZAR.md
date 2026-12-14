@@ -1,7 +1,7 @@
 # Actualizar Digital Nexo desde DeepSeek Harness
 
 Procedimiento probado: es el que llevó esta distribución de `dsh-v0.2.2-rc.1` a
-`dsh-v0.3.0-rc.1`, versión a versión. La versión que hay ahora está en
+`dsh-v0.3.0-rc.2`, versión a versión. La versión que hay ahora está en
 [`UPSTREAM`](UPSTREAM).
 
 ## Reglas
@@ -155,7 +155,10 @@ paquetes desde sus tarballs y exige la misma versión que piden los demás), y
 comprobar que compilan y pasan sus pruebas
 (`node_modules/.bin/vitest run packages/web/web-search-exa packages/web/web-search-perplexity`).
 Si la interfaz `ctx.web.registerSearchProvider` cambia, se adaptan. `smoke.mjs`
-comprueba que al montarlos se ofrece `web_search`.
+comprueba que al montarlos se ofrece `web_search`. Si el original archiva o borra notas
+de `.agents/notes/implemented` que enlazan sus README (pasó en la `0.3.0-rc.2`), se
+quitan esos enlaces también en los de Exa y Perplexity, como hace él en los suyos, y se
+regenera su `README.i18n.yaml` con `tsx scripts/verify-translation-pairing.ts --write <README.md>`.
 
 Eliminados que no se conservan, para no volver a estudiarlos:
 
@@ -163,6 +166,7 @@ Eliminados que no se conservan, para no volver a estudiarlos:
 |---|---|---|
 | `packages/experimental/ptc-runtime-python` | `dsh-v0.3.0-rc.1` | Experimental y sin montar en ningún perfil. El ejecutor de PTC del original (`tool-registry-ptc`) ya no admite runtimes que no sean TypeScript, así que recuperar el paquete no basta: habría que reescribir ese núcleo y el protocolo de arranque. El de Node hace lo mismo |
 | `tool-working-directory`, `client-ui-settings-plugins`, `client-ui-settings-plugin-inventory`, `personalized-recommendations` | `dsh-v0.3.0-rc.1` | Sustituidos por el original: el directorio se cambia con `enter_worktree`/`exit_worktree`, los ajustes de plugins están en la página Complementos y las recomendaciones vienen activas por defecto |
+| `packages/experimental/cua-bundle` | `dsh-v0.3.0-rc.2` | Sustituido por el original: Computer use pasa a ser un ajuste integrado (`ui-cua.enabled`, en `dsh-web-app/cua.patch.yml`, apagado por defecto, solo Windows y macOS) y sus paquetes salen de `experimental` a `packages/computer-use` |
 
 Para conservar un paquete que elimine una versión futura: `git checkout main -- <carpeta>`
 después de la fusión, añadir sus registros, apuntarlo en esta tabla y, si tiene un
@@ -207,6 +211,10 @@ node digitalnexo/tools/smoke.mjs
 Las dos fases de compilación van por separado: juntas no caben en 8 GB de memoria. Por
 lo mismo, `--scope check` va con `--serial`: sin él, con 2 CPU lanza a la vez las
 comprobaciones de Host y Client y la de Host muere por falta de memoria (`SIGKILL`).
+Si aun así muere (en la `0.3.0-rc.2` pasó: la consola de la sesión tenía un límite de
+unos 6 GB aunque la máquina tuviera 8, y el `tsc` de Host puede crecer hasta 8 GB), se
+añade memoria de intercambio y se repite:
+`fallocate -l 8G /swapfile && chmod 600 /swapfile && mkswap /swapfile && swapon /swapfile`.
 
 `smoke.mjs` no necesita navegador ni claves: declara como proveedor de terceros el
 servidor de modelo simulado del repositorio y comprueba que el perfil `headless`

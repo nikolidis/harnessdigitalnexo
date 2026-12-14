@@ -101,7 +101,7 @@ const LITERALS = [
   ['packages/experimental/liveshare/tests/viewer-brand.client.spec.tsx', /DSH (\d)/g, `${PRODUCT} $1`],
   ['packages/experimental/client-ui-voice-input/tests/preparation.client.spec.tsx', /运行 DSH 的机器/g, `运行 ${PRODUCT} 的机器`],
   ['packages/mcp/mcp-account/tests/account.spec.ts', /运行 DSH 的这台电脑/g, `运行 ${PRODUCT} 的这台电脑`],
-  ['packages/experimental/app-cast/tests/float-layer.client.spec.tsx', /for DSH Computer Use/g, `for ${PRODUCT} Computer Use`],
+  ['packages/computer-use/app-cast/tests/float-layer.client.spec.tsx', /for DSH Computer Use/g, `for ${PRODUCT} Computer Use`],
   ['packages/account/deepseek-chat-import/tests/import-sessions.client.spec.tsx', /continue them in DeepSeek Harness\./g, `continue them in ${PRODUCT}.`],
   // Titulos de las ventanas nativas del instalador de Windows (C++ compilado al empaquetar).
   ['apps/desktop/installer/restart-banner.h', /L"DeepSeek Harness"/g, `L"${PRODUCT}"`],
