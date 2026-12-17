@@ -166,7 +166,7 @@ Eliminados que no se conservan, para no volver a estudiarlos:
 |---|---|---|
 | `packages/experimental/ptc-runtime-python` | `dsh-v0.3.0-rc.1` | Experimental y sin montar en ningún perfil. El ejecutor de PTC del original (`tool-registry-ptc`) ya no admite runtimes que no sean TypeScript, así que recuperar el paquete no basta: habría que reescribir ese núcleo y el protocolo de arranque. El de Node hace lo mismo |
 | `tool-working-directory`, `client-ui-settings-plugins`, `client-ui-settings-plugin-inventory`, `personalized-recommendations` | `dsh-v0.3.0-rc.1` | Sustituidos por el original: el directorio se cambia con `enter_worktree`/`exit_worktree`, los ajustes de plugins están en la página Complementos y las recomendaciones vienen activas por defecto |
-| `packages/experimental/cua-bundle` | `dsh-v0.3.0-rc.2` | Sustituido por el original: Computer use pasa a ser un ajuste integrado (`ui-cua.enabled`, en `dsh-web-app/cua.patch.yml`, apagado por defecto, solo Windows y macOS) y sus paquetes salen de `experimental` a `packages/computer-use` |
+| `packages/experimental/cua-bundle` | `dsh-v0.3.0-rc.2` | Sustituido por el original: Computer use pasa a ser un ajuste integrado (`ui-cua.enabled`, en `dsh-web-app/cua.patch.yml`, solo Windows y macOS; apagado por defecto hasta la `0.3.0-rc.2`, encendido desde la `0.3.0-rc.3`) y sus paquetes salen de `experimental` a `packages/computer-use` |
 
 Para conservar un paquete que elimine una versión futura: `git checkout main -- <carpeta>`
 después de la fusión, añadir sus registros, apuntarlo en esta tabla y, si tiene un
