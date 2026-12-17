@@ -137,7 +137,7 @@ ballena que el original dibuja al hacer clic en la pantalla de inicio vacía.
 
 Comparada en un navegador con el original en la misma versión
 (`digitalnexo/tools/compare-ui.mjs`: inicio, una conversación completa, trayectoria,
-menús del compositor, ajustes, complementos y tareas; 493 controles en 13 pantallas),
+menús del compositor, ajustes, complementos y tareas; 495 controles en 13 pantallas),
 la interfaz solo difiere en eso: donde el original tiene el menú de cuenta («Más»:
 Configuración, Comentarios, Iniciar sesión) aquí está directamente **Configuración**;
 no están los 👍/👎, la orden «Comentarios», el interruptor de subir el registro de
@@ -212,7 +212,7 @@ punto en el color de acento). Ver `digitalnexo/brand/README.md` para regenerarlo
 
 ## Actualizar desde el original
 
-El procedimiento completo, probado en cada versión desde la `rc.1` de la 0.2.2 hasta la `0.3.0-rc.2`, está en
+El procedimiento completo, probado en cada versión desde la `rc.1` de la 0.2.2 hasta la `0.3.0-rc.3`, está en
 [`digitalnexo/ACTUALIZAR.md`](digitalnexo/ACTUALIZAR.md). En corto: se importa la
 etiqueta nueva en `upstream`, se fusiona en una rama de trabajo, se vuelve a aplicar
 la marca con `digitalnexo/tools/brand-text.mjs`, y `main` solo avanza si compila, si
