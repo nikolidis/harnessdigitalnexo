@@ -1,7 +1,7 @@
 # Actualizar Digital Nexo desde DeepSeek Harness
 
 Procedimiento probado: es el que llevó esta distribución de `dsh-v0.2.2-rc.1` a
-`dsh-v0.3.0-rc.3`, versión a versión. La versión que hay ahora está en
+`dsh-v0.3.0-rc.4`, versión a versión. La versión que hay ahora está en
 [`UPSTREAM`](UPSTREAM).
 
 ## Reglas
@@ -253,8 +253,14 @@ cd - && node digitalnexo/tools/compare-tests.mjs /tmp/original-tests.json /tmp/d
 
 `compare-tests` falla si Digital Nexo tiene algún fallo que el original no tenga.
 Antes de dar uno por bueno, repetir ese fichero suelto en Digital Nexo: con la
-máquina cargada hay pruebas que agotan su tiempo y sueltas pasan. No ejecutar dos
-baterías a la vez.
+máquina cargada hay pruebas que agotan su tiempo y sueltas pasan. Si suelto sigue
+fallando, repetirlo también suelto en el original, varias veces: hay pruebas de
+procesos y señales que en esta máquina fallan en los dos y en la pasada conjunta del
+original pueden pasar (en la `0.3.0-rc.4`, la de `SIGTERM` de
+`packages/experimental/exec-host/tests/daemon-entry.spec.ts`). Si falla igual en el
+original no es propia: se vuelve a pasar `compare-tests` con los resultados de ese
+fichero sustituidos, en los dos informes, por los de sus ejecuciones sueltas. No
+ejecutar dos baterías a la vez.
 
 Con el original ya compilado en `/tmp/original`, y si hay Chrome, comparar también
 la interfaz:
