@@ -70,22 +70,29 @@ export async function walkPage(page, { answer, shot = async () => {} }) {
   }
   const escape = async () => { await page.keyboard.press('Escape'); await page.waitForTimeout(500) }
 
+  const notices = []
+  const closeNotices = async () => {
+    for (let index = 0; index < 4; index++) {
+      const notice = page.locator('[role="dialog"]').first()
+      if (!(await notice.isVisible().catch(() => false))) return
+      notices.push((await notice.innerText()).replace(/\s+/g, ' ').slice(0, 400))
+      if (notices.length === 1) await shot('aviso')
+      await notice.locator('button').last().click().catch(() => {})
+      await page.waitForTimeout(900)
+    }
+  }
   await page.waitForTimeout(2500)
   const title = await page.title()
-  const notices = []
-  for (let index = 0; index < 4; index++) {
-    const notice = page.locator('[role="dialog"]').first()
-    if (!(await notice.isVisible().catch(() => false))) break
-    notices.push((await notice.innerText()).replace(/\s+/g, ' ').slice(0, 400))
-    if (index === 0) await shot('aviso')
-    await notice.locator('button').last().click().catch(() => {})
-    await page.waitForTimeout(900)
-  }
+  // El aviso de primer arranque sale cuando el Host contesta con los ajustes: en una maquina lenta (Linux
+  // en GitHub, desde la 0.4.0-rc.1) llega despues de la espera fija y tapa el compositor.
+  await page.locator('[role="dialog"]').first().waitFor({ state: 'visible', timeout: 20_000 }).catch(() => {})
+  await closeNotices()
   await record('inicio')
 
   // Una conversacion completa contra el modelo simulado.
   await click('Nueva sesión')
   await page.waitForTimeout(1200)
+  await closeNotices()
   const composer = page.locator('[contenteditable="true"], textarea').first()
   await composer.waitFor({ state: 'visible', timeout: 30_000 })
   await composer.click()
