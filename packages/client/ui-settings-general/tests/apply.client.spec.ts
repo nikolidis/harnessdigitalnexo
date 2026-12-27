@@ -133,7 +133,9 @@ describe('ui-settings-general apply', () => {
     }
   }, COLD_BOOT_TIMEOUT_MS)
 
-  it('reports a Coding Tools toggle only when a known value changes to the requested one', async ({ mock, start }) => {
+  // The Digital Nexo layer removes the product analytics row from the shipped roster, so this case has no
+  // service to observe. The guard reads the composed roster, so putting the row back re-enables it.
+  it.skipIf(!webApp.rows.some(row => row.name === '@deepseek-ai/dsh-client-product-analytics'))('reports a Coding Tools toggle only when a known value changes to the requested one', async ({ mock, start }) => {
     const { c } = await client(mock, start)
     const track = vi.spyOn(c.ctx.productAnalytics, 'track')
     const form = c.ctx.configForms.get<{ enabled: boolean }>('ui-settings')

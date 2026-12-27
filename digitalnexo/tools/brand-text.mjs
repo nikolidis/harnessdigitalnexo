@@ -103,6 +103,8 @@ const LITERALS = [
   ['packages/mcp/mcp-account/tests/account.spec.ts', /运行 DSH 的这台电脑/g, `运行 ${PRODUCT} 的这台电脑`],
   ['packages/computer-use/app-cast/tests/float-layer.client.spec.tsx', /for DSH Computer Use/g, `for ${PRODUCT} Computer Use`],
   ['packages/account/deepseek-chat-import/tests/import-sessions.client.spec.tsx', /continue them in DeepSeek Harness\./g, `continue them in ${PRODUCT}.`],
+  // Aviso que Computer use dibuja sobre la ventana que maneja ("... is operating", "... is paused").
+  ['packages/computer-use/cua-animations/tests/plugin.spec.ts', /DeepSeek Harness/g, PRODUCT],
   // Titulos de las ventanas nativas del instalador de Windows (C++ compilado al empaquetar).
   ['apps/desktop/installer/restart-banner.h', /L"DeepSeek Harness"/g, `L"${PRODUCT}"`],
   ['apps/desktop/installer/restart-status.h', /L"DeepSeek Harness"/g, `L"${PRODUCT}"`],
@@ -110,8 +112,9 @@ const LITERALS = [
   // Pruebas de la aplicacion de escritorio que comprueban textos con el nombre del producto
   // (menus, dialogos, bandeja, instalador) y el nombre de los paquetes que genera.
   ...['tray.spec.ts', 'background-notice.spec.ts', 'quit-confirmation.spec.ts', 'main-startup.spec.ts', 'cli-launcher.spec.ts',
-    'installer-packaging.spec.ts', 'macos-signature.spec.ts', 'package-macos.spec.ts', 'expected/about-panel.json',
-    'expected/application-menu-en-US.json', 'expected/application-menu-zh-CN.json'].map((file) => [`apps/desktop/tests/${file}`, /DeepSeek Harness/g, PRODUCT]),
+    'installer-packaging.spec.ts', 'macos-signature.spec.ts', 'package-macos.spec.ts', 'desktop-build-paths.spec.ts', 'expected/about-panel.json',
+    'expected/application-menu-en-US.json', 'expected/application-menu-zh-CN.json', 'expected/fatal-credentials-en.txt',
+    'expected/fatal-credentials-zh-CN.txt'].map((file) => [`apps/desktop/tests/${file}`, /DeepSeek Harness/g, PRODUCT]),
   // Digital Nexo solo publica paquetes sin firmar, asi que su nombre no lleva la marca `-unsigned`.
   ...['installer-packaging.spec.ts', 'macos-signature.spec.ts', 'windows-update-publisher.spec.ts'].map((file) => [
     `apps/desktop/tests/${file}`, /deepseek-harness-\$\{version\}-\$\{os\}-\$\{arch\}(?:-unsigned)?\.\$\{ext\}/g,

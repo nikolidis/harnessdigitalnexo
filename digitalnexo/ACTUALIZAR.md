@@ -1,7 +1,7 @@
 # Actualizar Digital Nexo desde DeepSeek Harness
 
 Procedimiento probado: es el que llevó esta distribución de `dsh-v0.2.2-rc.1` a
-`dsh-v0.3.0-rc.5`, versión a versión. La versión que hay ahora está en
+`dsh-v0.4.0-rc.1`, versión a versión. La versión que hay ahora está en
 [`UPSTREAM`](UPSTREAM).
 
 ## Reglas
@@ -121,15 +121,17 @@ Cómo resolver cada conflicto:
 | `packages/web/web/README*.md` | Lo del original, más la fila `readyRequiresProvider` de la tabla de configuración; después `tsx scripts/verify-translation-pairing.ts --write packages/web/web/README.md` |
 | `README.md`, `README.zh.md` | Lo del original, más el aviso de distribución tras la línea de idiomas; después `tsx scripts/verify-translation-pairing.ts --write README.md` |
 | `*.i18n.yaml`, `docs/config-catalog*.md`, `docs/subsystems/web*.md`, `packages/extensions/tool-cordis/src/api-catalog.ts` | Son generados: lo del original y regenerar con las órdenes de arriba |
-| Pruebas con guarda de la cuenta: `ui-settings-account/tests/apply.client.spec.ts`, `ui-account-notifications/tests/apply.client.spec.ts` y dos de `ui-settings-general` | Lo del original y volver a poner la guarda `skipIf` (una línea por fichero: `git diff upstream~1 main -- <fichero>` la enseña). Una prueba nueva del original que ejercite la cuenta de DeepSeek sobre la composición real lleva la misma guarda |
+| Pruebas con guarda de la cuenta: `ui-settings-account/tests/apply.client.spec.ts`, `ui-account-notifications/tests/apply.client.spec.ts` y dos de `ui-settings-general` | Lo del original y volver a poner la guarda `skipIf` (una línea por fichero: `git diff upstream~1 main -- <fichero>` la enseña). Una prueba nueva del original que ejercite la cuenta de DeepSeek o la analítica de producto (`@deepseek-ai/dsh-client-product-analytics`, que apaga la capa web) sobre la composición real lleva la misma guarda, como la de «Coding Tools» en `ui-settings-general/tests/apply.client.spec.ts` desde la `0.4.0-rc.1` |
 | `packages/client/ui-theme/tests/color-tokens.client.spec.ts` | Lo del original, más la línea de `ui-brand-digitalnexo/src/client/Brand.module.css` en `EXEMPT_FILES` (colores de la marca) |
 | `packages/api/workspace-controller/src/default-*.ts` y sus pruebas | Lo del original, cambiando la carpeta `deepseek-harness` por `digitalnexo` |
 | `packages/client/ui-settings-models/src/onboarding-copy.ts` | Lo del original; si el original cambió su versión del aviso, subir también la de Digital Nexo (`AAAA-MM-DD.digitalnexo.N`) para que el aviso vuelva a mostrarse |
+| `packages/client/ui-settings-models/tests/welcome-notice.client.spec.tsx` | Lo del original, con los textos `en` y `zh` de `tools/welcome-notice.json` donde espera los suyos. Desde la `0.4.0-rc.1` el original exige que el aviso no lleve número de versión en ningún idioma |
 | `apps/web/index.html`, `apps/web/vite.config.ts`, `apps/web/public/*` | Lo del original, con el título `Digital Nexo` y los iconos de Digital Nexo |
 | Instantáneas `*.snap` | Lo del original y regenerar con `vitest run <prueba> -u`; en el `git diff` solo debe cambiar el nombre del producto |
 | `apps/desktop/src/main.ts`, `welcome-backend.ts`, `preload-app.ts`, `ipc.ts` y `packages/client/ui-settings-models/src/client/index.ts` | Lo del original y volver a poner encima las condiciones de `DESKTOP_DISTRIBUTION` (`git diff upstream~1 main -- <fichero>`). Un sitio nuevo del original que abra la bienvenida, vigile la cuenta o busque actualizaciones lleva la misma condición; en la prueba del preload, un caso nuevo que use `api.updates` carga el preload con `importUpdatingPreload()` |
 | `apps/desktop/scripts/*` (`electron-builder-config.mjs`, `package-target.ts`, `desktop-package-environment.mjs`, `desktop-build-paths.mjs`, `smoke-packaged-runtime.ts`, `pack-local-packages.ts`) y `apps/desktop/cli/dsh*` | Desde la `0.3.0-rc.1` el original ya empaqueta `linux-x64` (AppImage): se toma su código y solo se vuelve a aplicar la identidad de Digital Nexo (nombres, `io.digitalnexo.desktop`, ejecutable `digitalnexo`, `.deb` e icono de Linux) y el empaquetado sin firmar sin `.env` ni política de actualización en cualquier plataforma, Windows incluido. `git diff upstream~1 main -- <fichero>` enseña cuánto es |
 | `apps/desktop/tests/installer-packaging.spec.ts` | Lo del original; en el caso de la AppImage, `target: ['AppImage', 'deb']` y `executableName: 'digitalnexo'` |
+| `apps/desktop/src/linux-appimage-entry.ts`, `linux-command.ts` y sus pruebas | Lo del original, con `digitalnexo` donde dice `deepseek-harness` (el `.desktop` de la AppImage, el icono de `pixmaps` y la carpeta del lanzador en `~/.local/share`) y `Digital Nexo` en el aviso de la orden `dsh`. Con `syncDesktopName` y el `desktopName` de Digital Nexo, la AppImage lleva dentro `digitalnexo.desktop` |
 | `apps/desktop/src/locale.ts`, `apps/desktop/installer/locales/*.json`, cabeceras `apps/desktop/installer/*.h` | Lo del original; el paso 5 vuelve a poner la marca |
 | `apps/desktop/resources/*`, `apps/desktop/installer/assets/*` | Los de Digital Nexo. Si el original cambia nombres o tamaños, regenerarlos con `node digitalnexo/brand/build-desktop-assets.mjs` |
 | `apps/desktop/tests/*.spec.ts` | Lo del original; el paso 5 cambia los textos. En `main-startup`, `welcome-startup` y `preload-app` volver a poner el simulacro de `distribution.ts` y las pruebas de la distribución de Digital Nexo (`git diff upstream~1 main -- <fichero>`) |
@@ -167,6 +169,13 @@ Eliminados que no se conservan, para no volver a estudiarlos:
 | `packages/experimental/ptc-runtime-python` | `dsh-v0.3.0-rc.1` | Experimental y sin montar en ningún perfil. El ejecutor de PTC del original (`tool-registry-ptc`) ya no admite runtimes que no sean TypeScript, así que recuperar el paquete no basta: habría que reescribir ese núcleo y el protocolo de arranque. El de Node hace lo mismo |
 | `tool-working-directory`, `client-ui-settings-plugins`, `client-ui-settings-plugin-inventory`, `personalized-recommendations` | `dsh-v0.3.0-rc.1` | Sustituidos por el original: el directorio se cambia con `enter_worktree`/`exit_worktree`, los ajustes de plugins están en la página Complementos y las recomendaciones vienen activas por defecto |
 | `packages/experimental/cua-bundle` | `dsh-v0.3.0-rc.2` | Sustituido por el original: Computer use pasa a ser un ajuste integrado (`ui-cua.enabled`, en `dsh-web-app/cua.patch.yml`, solo Windows y macOS; apagado por defecto hasta la `0.3.0-rc.2`, encendido desde la `0.3.0-rc.3`) y sus paquetes salen de `experimental` a `packages/computer-use` |
+| `packages/experimental/tool-exec-host`, `packages/core/agent-tool-presentation` | `dsh-v0.4.0-rc.1` | Sustituidos por el original: el primero se renombra a `exec-host-policy`; el segundo era un selector entre registros de herramientas y los perfiles montan ya el registro directamente |
+
+Sin decidir: `workflow` y `ralph` (`packages/workflow/*`, `packages/client/ui-workflow-run`,
+`packages/experimental/tool-ralph` y `ralph-bundle`), eliminados en `dsh-v0.4.0-rc.1`.
+`workflow` venía montada por defecto, pero su motor pide a cada subagente un resultado
+estructurado y el original quitó esa función del núcleo de subagentes. El
+`PENDIENTE.md` de la rama `actualizacion/dsh-v0.4.0-rc.1` explica las dos salidas.
 
 Para conservar un paquete que elimine una versión futura: `git checkout main -- <carpeta>`
 después de la fusión, añadir sus registros, apuntarlo en esta tabla y, si tiene un
@@ -215,6 +224,8 @@ Si aun así muere (en la `0.3.0-rc.2` pasó: la consola de la sesión tenía un 
 unos 6 GB aunque la máquina tuviera 8, y el `tsc` de Host puede crecer hasta 8 GB), se
 añade memoria de intercambio y se repite:
 `fallocate -l 8G /swapfile && chmod 600 /swapfile && mkswap /swapfile && swapon /swapfile`.
+Desde la `0.4.0-rc.1` la comprobación de tipos usa el compilador nativo de TypeScript 7
+(`tsrs`): las dos fases tardaron menos de dos minutos cada una.
 
 `smoke.mjs` no necesita navegador ni claves: declara como proveedor de terceros el
 servidor de modelo simulado del repositorio y comprueba que el perfil `headless`
@@ -229,7 +240,7 @@ marcha el flujo `Escritorio` en GitHub (unos 20 minutos), que se revisa en el pa
 ### 7. Pruebas, comparadas con el original
 
 ```sh
-node_modules/.bin/vitest run --reporter=json --outputFile=/tmp/dn-tests.json   # unos 45 minutos
+node_modules/.bin/vitest run --reporter=json --outputFile=/tmp/dn-tests.json   # una hora (73.933 pruebas en la 0.4.0-rc.1)
 ```
 
 La batería del original no sale limpia fuera de su integración continua: en la
@@ -255,7 +266,10 @@ cd - && node digitalnexo/tools/compare-tests.mjs /tmp/original-tests.json /tmp/d
 Antes de dar uno por bueno, repetir ese fichero suelto en Digital Nexo: con la
 máquina cargada hay pruebas que agotan su tiempo y sueltas pasan (en la `0.3.0-rc.5`,
 la de `apps/desktop/tests/prepare-runtime-patches.spec.ts`: suelta tarda de 3,5 a 4,5 s
-de sus 5 s, aquí y en el original). Si suelto sigue fallando, repetirlo también
+de sus 5 s, aquí y en el original; en la `0.4.0-rc.1`, dos de
+`ui-sidebar-documentpreview/tests/text-preview.client.spec.tsx`, que esperan 1 s a que
+cargue el visor de código: suelta pasa entera, y junto a otros cuatro ficheros falla
+también en el original). Si suelto sigue fallando, repetirlo también
 suelto en el original, varias veces: hay pruebas de procesos y señales que en esta
 máquina fallan en los dos y en la pasada conjunta del original pueden pasar (en la
 `0.3.0-rc.4`, la de `SIGTERM` de

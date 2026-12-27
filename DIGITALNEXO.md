@@ -60,7 +60,10 @@ propio Node, Python y pnpm dentro) con estos cambios:
   (`remote-config`, desde la `0.3.0-rc.1`); aquí lo apaga
   `apps/desktop-host/digitalnexo.patch.yml`.
 - **Linux:** desde la `0.3.0-rc.1` el original también empaqueta una AppImage; Digital
-  Nexo le añade el `.deb` y su propia identidad. Lleva además una corrección propia en
+  Nexo le añade el `.deb` y su propia identidad. Desde la `0.4.0-rc.1` la AppImage se
+  registra al abrirla en el menú de aplicaciones y puede instalar la orden `dsh`; aquí lo
+  hace como `digitalnexo.desktop`, con su lanzador en `~/.local/share/digitalnexo/`, para
+  no pisar una AppImage de DeepSeek Harness en la misma cuenta. Lleva además una corrección propia en
   `packages/document/office-kit/src/locate.ts`:
   en Linux no hay motor nativo de LibreOffice y se usa el WASM, pero dentro del archivo
   ASAR de Electron la comprobación de paquetes confundía «no existe» con «instalado a
@@ -124,6 +127,11 @@ actualices, los conflictos salen en esos archivos en vez de desaparecer sin avis
 | Buscador DeepSeek (`web-search-deepseek`, `web-deepseek-api`) | Búsqueda web atada a la clave de DeepSeek |
 | `command-feedback` (`/feedback`) | Solo servía para disparar esa subida |
 | `deepseek-auth` | Elige la clave o la sesión de DeepSeek para cada petición a una API de DeepSeek; todo lo que la usa está apagado, y así tampoco puede arrancar el reconocimiento de voz en la nube de DeepSeek si se activa la entrada de voz |
+
+El modelo auxiliar (títulos, traducción, informes de Timeline; desde la `0.4.0-rc.1`)
+prefiere en el original DeepSeek Flash por la cuenta o por la clave de DeepSeek. Aquí no
+hay ninguna de esas dos rutas, así que «Automático» usa el modelo principal de la
+conversación; en **Configuración → Modelos** se puede fijar otro.
 
 El modelo por defecto pasa de `deepseek-flash` a `mistral-large-latest`. Mientras no
 haya clave configurada, el selector pide elegir modelo, igual que hace el original
@@ -212,7 +220,7 @@ punto en el color de acento). Ver `digitalnexo/brand/README.md` para regenerarlo
 
 ## Actualizar desde el original
 
-El procedimiento completo, probado en cada versión desde la `rc.1` de la 0.2.2 hasta la `0.3.0-rc.5`, está en
+El procedimiento completo, probado en cada versión desde la `rc.1` de la 0.2.2 hasta la `0.4.0-rc.1`, está en
 [`digitalnexo/ACTUALIZAR.md`](digitalnexo/ACTUALIZAR.md). En corto: se importa la
 etiqueta nueva en `upstream`, se fusiona en una rama de trabajo, se vuelve a aplicar
 la marca con `digitalnexo/tools/brand-text.mjs`, y `main` solo avanza si compila, si
