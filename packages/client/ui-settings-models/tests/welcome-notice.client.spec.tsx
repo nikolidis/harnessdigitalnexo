@@ -19,7 +19,7 @@ import { WelcomeNotice } from '../src/client/WelcomeNotice.tsx'
 import type { WelcomeNoticeProps } from '../src/client/WelcomeNotice.tsx'
 import { decodeWelcomeSection, WelcomeNoticeStore } from '../src/client/welcome-store.ts'
 import type { WelcomeSection } from '../src/client/welcome-store.ts'
-import { en, zh } from '../src/client/locales.ts'
+import { de, en, es, fr, ja, pt, ru, zh } from '../src/client/locales.ts'
 import {
   WELCOME_NOTICE_ACK_FIELD, WELCOME_NOTICE_SETTINGS_NAMESPACE,
   WELCOME_NOTICE_VERSION,
@@ -107,14 +107,22 @@ function mount(
 }
 
 describe('WelcomeNotice', () => {
-  it('uses the exact owner copy in both GUI locales', () => {
+  it('uses the exact owner copy across shipped GUI locales without a hardcoded version', () => {
     expect(WELCOME_NOTICE_COPY.en).toEqual({
       title: 'Preview Notice',
-      body: 'Digital Nexo is built on DeepSeek Harness 0.2, an open-source project that is still in preview. Many areas need continued improvement, and its features and plugin APIs are expected to keep changing before they stabilize.\n\nTo get started, add your model provider and its API key under Settings → Models.',
+      body: 'Digital Nexo is built on DeepSeek Harness, an open-source project that is still in preview. Many areas need continued improvement, and its features and plugin APIs are expected to keep changing before they stabilize.\n\nTo get started, add your model provider and its API key under Settings → Models.',
       continueLabel: 'Continue',
+    })
+    expect(WELCOME_NOTICE_COPY.zh).toEqual({
+      title: '预览版说明',
+      body: 'Digital Nexo 基于开源项目 DeepSeek Harness 构建，该项目目前仍处于预览阶段，许多地方需要持续改进，其功能和插件 API 在稳定之前预计还会不断变化。\n\n开始使用前，请在“设置 → 模型”中添加模型提供商及其 API 密钥。',
+      continueLabel: '继续',
     })
     expect(en.welcomeBody).toBe(WELCOME_NOTICE_COPY.en.body)
     expect(zh.welcomeBody).toBe(WELCOME_NOTICE_COPY.zh.body)
+    for (const locale of [en, zh, ja, es, fr, de, ru, pt]) {
+      expect(locale.welcomeBody).not.toContain('0.2')
+    }
   })
 
   it('renders one blocking modal action and focuses the title', async () => {

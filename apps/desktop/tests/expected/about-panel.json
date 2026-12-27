@@ -50,5 +50,31 @@
       "copyright": "",
       "iconPath": "<app icon>"
     }
+  },
+  "linux:zh-CN": {
+    "menu": [
+      { "label": "关于 Digital Nexo" },
+      { "type": "separator" }
+    ],
+    "options": {
+      "applicationName": "Digital Nexo",
+      "applicationVersion": "1.0.0",
+      "version": "",
+      "copyright": "",
+      "iconPath": "<app icon>"
+    }
+  },
+  "linux:en-US": {
+    "menu": [
+      { "label": "About Digital Nexo" },
+      { "type": "separator" }
+    ],
+    "options": {
+      "applicationName": "Digital Nexo",
+      "applicationVersion": "1.0.0",
+      "version": "",
+      "copyright": "",
+      "iconPath": "<app icon>"
+    }
   }
 }
