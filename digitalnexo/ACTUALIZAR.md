@@ -138,6 +138,8 @@ Cómo resolver cada conflicto:
 | `apps/desktop/tests/expected/*` | Lo del original y regenerar con `vitest run <prueba> -u`; en el `git diff` solo debe cambiar el nombre del producto |
 | `apps/desktop-host/package.json` | Lo del original, más las dependencias de Exa y Perplexity, y `digitalnexo.patch.yml` en `files` y al final de `dsh.bundle.patch` (el Host de escritorio es un paquete de perfil desde la `0.3.0-rc.1`; su capa apaga `remote-config`). `scripts/check-workspace-constraints.ts` admite ese fichero en la lista de `files` del Host |
 | Pruebas de la composición real que abren Configuración desde el menú de cuenta | Lo del original; si no hay menú de cuenta (`账号菜单`), abrirla con el botón Configuración de la barra lateral, como en `ui-settings-general/tests/groups.client.spec.tsx` |
+| Los ficheros del original que registran `workflow` (lista en «La herramienta `workflow`», más abajo) | Lo del original, más las líneas de `workflow` (`git diff upstream~1 main -- <fichero>`); los generados (catálogos, `guest-source.ts`) se regeneran |
+| `packages/core/tools/tests/gen-tool-catalog.spec.ts` | Lo del original, más `'workflow'` en la lista de herramientas esperadas |
 | `pnpm-lock.yaml` | Lo del original; el paso 6 lo regenera |
 | `.github/dependabot.yml` | Sigue borrado |
 
@@ -188,7 +190,8 @@ dependencias en esos bundles, `apps/cli`, `python/sdk-runtime` y `experimental/l
 `gen-cordis-catalog.ts`, `gen-doc-graphs.ts`, `plugin-entry-existing-exports.ts`,
 `verify-package-readme-model-experience.ts`; sus entradas en las tres líneas base
 (`typed-errors`, `no-unknown-casts`, `no-nested-ternary`); `workflow-ptc.spec.ts` en
-`processBoundTests` de `vitest.config.ts`; la página `docs/subsystems/workflow.md` y las
+`processBoundTests` de `vitest.config.ts`; `'workflow'` en la lista que espera
+`packages/core/tools/tests/gen-tool-catalog.spec.ts`; la página `docs/subsystems/workflow.md` y las
 filas de `docs/subsystems/README.md`, `packages/README.md` y `packages/client/README.md`.
 
 En cada actualización: subir su `version`; regenerar `guest-source.ts`
@@ -198,7 +201,9 @@ En cada actualización: subir su `version`; regenerar `guest-source.ts`
 `.zh.md` las filas de `workflow` de `docs/tool-catalog.md` y `docs/capability-seams.md`;
 comprobar con `node_modules/.bin/vitest run packages/workflow packages/client/ui-workflow-run
 scripts/gen-workflow-guest.spec.ts`. Las pruebas de integración ejecutan subagentes reales
-con un modelo simulado, también los de salida estructurada. Si cambian `startActivation`,
+con un modelo simulado, también los de salida estructurada. Las que necesitan sandbox
+(`sandboxUsable` en `workflow-ptc/tests/setup.ts`) se omiten en una máquina sin bubblewrap ni
+Landlock: como esos ficheros no existen en el original, `compare-tests` contaría su fallo como propio. Si cambian `startActivation`,
 `agent/created` o el ámbito de los agentes (`agent.ctx`), se adapta `structured.ts`.
 `smoke.mjs` comprueba que se ofrece `workflow` y lo ejecuta de extremo a extremo.
 
