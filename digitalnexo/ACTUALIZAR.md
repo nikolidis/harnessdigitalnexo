@@ -150,6 +150,7 @@ aplicar encima el cambio de Digital Nexo, que es lo que enseña
 | Paquete | Eliminado en | Registros que necesita |
 |---|---|---|
 | `packages/web/web-search-exa`, `packages/web/web-search-perplexity` | `dsh-v0.2.2-rc.2` | `paths` en `tsconfig.base.json`, `references` en `tsconfig.host.json`, `scripts/product-package-policy.ts`, `scripts/verify-package-readme-model-experience.ts` (solo Exa) y las dependencias de `apps/desktop-host/package.json` (para que vayan dentro de la aplicación de escritorio) |
+| `packages/workflow/workflow`, `tool-workflow`, `workflow-ptc` y `packages/client/ui-workflow-run` (la herramienta `workflow` y su tarjeta) | `dsh-v0.4.0-rc.1` | Ver «La herramienta workflow» justo debajo |
 
 En cada actualización: poner su `version` igual a la del resto de paquetes, y también la
 de `packages/client/ui-brand-digitalnexo` (el empaquetado del escritorio instala los
@@ -162,6 +163,45 @@ de `.agents/notes/implemented` que enlazan sus README (pasó en la `0.3.0-rc.2`)
 quitan esos enlaces también en los de Exa y Perplexity, como hace él en los suyos, y se
 regenera su `README.i18n.yaml` con `tsx scripts/verify-translation-pairing.ts --write <README.md>`.
 
+#### La herramienta `workflow`
+
+El original la quitó en la `0.4.0-rc.1` junto con la salida estructurada de subagentes
+(`outputSchema`, `structured` y la herramienta `structured_output` del núcleo
+`packages/subagent/subagent`). Digital Nexo la conserva montada por defecto como estaba,
+sin tocar el núcleo de subagentes: `workflow-ptc/src/structured.ts` reserva el id de
+Sesión del hijo (`childId` de `startActivation`, que solo admiten los proveedores locales)
+y, al anunciarse ese agente (`agent/created`), le añade en su propio ámbito la herramienta
+`structured_output`, la instrucción del prompt y la guarda. Las secciones del prompt usan
+su orden numérico (2600 y 9900) porque el original ya no tiene `TOOL_WORKFLOW` ni
+`STRUCTURED_OUTPUT`. Los eventos `tool-workflow/*` los declara el original en
+`packages/core/session/src/retired-events.ts`: `tool-workflow` ya no los declara (un tipo
+de evento solo puede declararse una vez; lo comprueba `gen-persistence-catalog`).
+
+Registros: `paths` en `tsconfig.base.json`; `references` en `tsconfig.host.json` (los tres
+de servidor) y `tsconfig.client.json` (`ui-workflow-run`); filas en
+`packages/bundle/base/cordis.patch.yml` (raíz), `packages/bundle/web-app/cordis.patch.yml`
+(tarjeta, y la raíz apagada) y en los presets `cordis`, `standard` y `ptc` de `web-app` y
+`sdk-preset` (grupo `workflow` con `isolate: workflowEngine`; en `ptc`, apagadas);
+dependencias en esos bundles, `apps/cli`, `python/sdk-runtime` y `experimental/liveshare`;
+`scripts/gen-workflow-guest.ts` y su prueba con las órdenes `gen-workflow-guest` y
+`verify-workflow-guest` de `package.json`; `scripts/gen-tool-catalog.ts`,
+`gen-cordis-catalog.ts`, `gen-doc-graphs.ts`, `plugin-entry-existing-exports.ts`,
+`verify-package-readme-model-experience.ts`; sus entradas en las tres líneas base
+(`typed-errors`, `no-unknown-casts`, `no-nested-ternary`); `workflow-ptc.spec.ts` en
+`processBoundTests` de `vitest.config.ts`; la página `docs/subsystems/workflow.md` y las
+filas de `docs/subsystems/README.md`, `packages/README.md` y `packages/client/README.md`.
+
+En cada actualización: subir su `version`; regenerar `guest-source.ts`
+(`tsx scripts/gen-workflow-guest.ts`) y los catálogos (`gen-tool-catalog`,
+`gen-config-catalog`, `gen-cordis-catalog`, `gen-client-catalog`, `gen-plugin-packages`,
+`gen-doc-graphs` con `NODE_OPTIONS=--max-old-space-size=6000`), y llevar a mano a los
+`.zh.md` las filas de `workflow` de `docs/tool-catalog.md` y `docs/capability-seams.md`;
+comprobar con `node_modules/.bin/vitest run packages/workflow packages/client/ui-workflow-run
+scripts/gen-workflow-guest.spec.ts`. Las pruebas de integración ejecutan subagentes reales
+con un modelo simulado, también los de salida estructurada. Si cambian `startActivation`,
+`agent/created` o el ámbito de los agentes (`agent.ctx`), se adapta `structured.ts`.
+`smoke.mjs` comprueba que se ofrece `workflow` y lo ejecuta de extremo a extremo.
+
 Eliminados que no se conservan, para no volver a estudiarlos:
 
 | Paquete | Eliminado en | Por qué no se conserva |
@@ -170,12 +210,7 @@ Eliminados que no se conservan, para no volver a estudiarlos:
 | `tool-working-directory`, `client-ui-settings-plugins`, `client-ui-settings-plugin-inventory`, `personalized-recommendations` | `dsh-v0.3.0-rc.1` | Sustituidos por el original: el directorio se cambia con `enter_worktree`/`exit_worktree`, los ajustes de plugins están en la página Complementos y las recomendaciones vienen activas por defecto |
 | `packages/experimental/cua-bundle` | `dsh-v0.3.0-rc.2` | Sustituido por el original: Computer use pasa a ser un ajuste integrado (`ui-cua.enabled`, en `dsh-web-app/cua.patch.yml`, solo Windows y macOS; apagado por defecto hasta la `0.3.0-rc.2`, encendido desde la `0.3.0-rc.3`) y sus paquetes salen de `experimental` a `packages/computer-use` |
 | `packages/experimental/tool-exec-host`, `packages/core/agent-tool-presentation` | `dsh-v0.4.0-rc.1` | Sustituidos por el original: el primero se renombra a `exec-host-policy`; el segundo era un selector entre registros de herramientas y los perfiles montan ya el registro directamente |
-
-Sin decidir: `workflow` y `ralph` (`packages/workflow/*`, `packages/client/ui-workflow-run`,
-`packages/experimental/tool-ralph` y `ralph-bundle`), eliminados en `dsh-v0.4.0-rc.1`.
-`workflow` venía montada por defecto, pero su motor pide a cada subagente un resultado
-estructurado y el original quitó esa función del núcleo de subagentes. El
-`PENDIENTE.md` de la rama `actualizacion/dsh-v0.4.0-rc.1` explica las dos salidas.
+| `packages/experimental/tool-ralph`, `ralph-bundle` | `dsh-v0.4.0-rc.1` | Experimental y apagado por defecto desde la `0.2.x`. El original quita además `ralph-bundle` de los bundles elegidos al abrir cada perfil, así que conservarlo exigiría cambiar también esa migración. Sus rondas de un subagente nuevo hacia un objetivo se escriben igual como guion de `workflow`, que sí se conserva |
 
 Para conservar un paquete que elimine una versión futura: `git checkout main -- <carpeta>`
 después de la fusión, añadir sus registros, apuntarlo en esta tabla y, si tiene un

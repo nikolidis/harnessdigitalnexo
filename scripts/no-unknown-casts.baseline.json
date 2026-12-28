@@ -665,6 +665,9 @@
   "packages/client/ui-trajectory/tests/views.client.spec.tsx": {
     "958ba19bf4d19e2dd44b271fa784091302bd3a2fdf291db6839fc49da543c5cf": 2
   },
+  "packages/client/ui-workflow-run/tests/workflow-run.client.spec.tsx": {
+    "9f5585ad6cebba08252165f2dcc63c1e16101e0306fab754afb641b417e7789d": 1
+  },
   "packages/client/ui-workspace/tests/apply.client.spec.ts": {
     "b467270b0c2a95d6b29939f6baf4d5c8e5031e99a1d15437a3060f35735d8d37": 1
   },
@@ -1798,6 +1801,13 @@
   },
   "packages/util/deque/tests/deque.spec.ts": {
     "77a439bbf36ca838c15f459e6dc344ee43d2b999b487bfda6b7e1f1c7c20e4e3": 1
+  },
+  "packages/workflow/tool-workflow/tests/tool-workflow.spec.ts": {
+    "061944ebda38f8da144d88cfa668e6336efc68c33441a9fe3215d8c001124526": 2
+  },
+  "packages/workflow/workflow-ptc/tests/workflow-ptc.spec.ts": {
+    "3ddf655a4c4522404be3c2758f0511c7605887c72d9d91cb4ad521433cbdb0b4": 1,
+    "86f316a04536c2351d27c89c1547dc66f249f6e80f33a4f18074eb1b25a4006d": 1
   },
   "packages/workspace/workspace/tests/workspace.spec.ts": {
     "0d0da2a0032b5048b24134b558c094fea2617b57376a1518f9e2c9d662b75913": 1,

@@ -165,6 +165,24 @@ el resto del catálogo, más cualquier gateway propio), la instalación de plugi
 npm o Git, `web_fetch` anónimo, los agentes, las herramientas, los espacios de trabajo,
 las tareas programadas y el resto de la aplicación.
 
+### Workflow: orquestación de subagentes
+
+La herramienta `workflow` deja al modelo escribir un guion de JavaScript que lanza
+muchos subagentes, en paralelo o por fases, y combina lo que devuelven; con `schema`,
+cada subagente entrega un objeto JSON validado en vez de texto. Viene con su tarjeta en
+el chat, que enseña las fases y los subagentes de cada ejecución.
+
+El original la **eliminó en la `0.4.0-rc.1`**, junto con la salida estructurada de
+subagentes de su núcleo, y remite a las herramientas `subagent`, que delegan tareas
+sueltas. Digital Nexo la conserva montada por defecto, como estaba: los paquetes
+`packages/workflow/*` y `packages/client/ui-workflow-run` los mantiene ahora Digital Nexo,
+y la salida estructurada vive dentro de `workflow-ptc` sin tocar el núcleo de subagentes.
+Con `schema` el subagente tiene que ser local (proveedores `spawn` y `fork`); con uno
+externo (ACP, Codex, Claude Code) esa llamada falla con `AGENT_START`.
+
+No se conserva `ralph`, experimental y apagado: sus rondas de un subagente nuevo hacia un
+objetivo se escriben como guion de `workflow`.
+
 ### Búsqueda web
 
 Recién instalado **no hay búsqueda web**: el único buscador que monta el original es el
@@ -252,6 +270,10 @@ está en el repositorio**: es un apaño de entorno, no de producto.
 - Ningún proveedor de modelo se ha probado con una clave real: las conversaciones de
   prueba usan el servidor de modelo simulado del propio repositorio, declarado como
   proveedor de terceros.
+- `workflow` se prueba con subagentes reales sobre ese modelo simulado (también los de
+  salida estructurada) y de extremo a extremo en la prueba de humo, con
+  `danger-full-access` porque la máquina de las actualizaciones no tiene sandbox
+  (bubblewrap o Landlock); sus pruebas que necesitan sandbox se omiten ahí.
 - La batería `pnpm run test:snapshot` (reproducción de sesiones grabadas) y las
   comprobaciones de documentación `pnpm run doc-sync` no se ejecutan en las
   actualizaciones.

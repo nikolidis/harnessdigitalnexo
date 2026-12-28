@@ -1564,6 +1564,13 @@
     "02ecb385a4b28ad6ce4192f7ab97553eca315cc6756612fb8dc646b948899d51": 1,
     "10d6a8facea8c392787544efee4997acf050eb5cb490ecca4860534956a124fe": 1
   },
+  "packages/client/ui-workflow-run/src/client/workflow-definition.ts": {
+    "e9b232659f99f081f2e5f99fcdf883d75006ac338da039b54774d9abe2697a63": 2
+  },
+  "packages/client/ui-workflow-run/src/client/WorkflowRunPanel.tsx": {
+    "1e57d9de76a0c229ce1eb19f42e7c7cbfd8b93e527308c43b49d711887a82f63": 1,
+    "93cf54611f64d157fb8e8097a44ba923ff6530341afb7f93bfc9d7be38398a8f": 1
+  },
   "packages/client/ui-workspace/src/client/rows/Rows.tsx": {
     "fde78e769f964612eb4f5e91ff3ca300c529a4fcf3f436ce3881ace325a4274e": 1
   },
@@ -2957,6 +2964,9 @@
   },
   "packages/web/web-deepseek-api/tests/credential-resolution.spec.ts": {
     "b16f851942f31ee3b0e3a9bb014eccfdaf20eec4dd371d3595bda9919036ef03": 1
+  },
+  "packages/workflow/workflow-ptc/src/host.ts": {
+    "1a2e4a1cdac549ab1cb0835396e94edbd2ecfbe95cfe83b14d4f08fe71633139": 1
   },
   "python/sdk-runtime/runtime-bootstrap.mjs": {
     "a8383d7849abb6d8a105a105f5635087afaa27799fe8e2b62f60ccde0972523f": 1

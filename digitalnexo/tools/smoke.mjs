@@ -5,10 +5,12 @@
 // como proveedor de terceros y comprueba que:
 //   1. el perfil `headless` responde una tarea con ese proveedor;
 //   2. al modelo no se le ofrece ninguna herramienta de DeepSeek ni un `web_search`
-//      sin buscador detras, y si `web_fetch`;
+//      sin buscador detras, y si `web_fetch` y `workflow`;
 //   3. al montar cada buscador de terceros que mantiene Digital Nexo (Exa, Perplexity),
 //      `web_search` si se ofrece;
-//   4. el perfil `web` arranca y sirve la pagina con el titulo y los iconos de Digital Nexo.
+//   4. `workflow`, que Digital Nexo conserva: el modelo lo llama con un guion que lanza un
+//      subagente, y la respuesta del subagente vuelve como resultado de la herramienta;
+//   5. el perfil `web` arranca y sirve la pagina con el titulo y los iconos de Digital Nexo.
 //
 // Uso:  node digitalnexo/tools/smoke.mjs      (sale con 1 si algo falla)
 
@@ -57,8 +59,8 @@ function withoutPackageNames(text) {
   return text.replaceAll('@deepseek-ai/', '').replace(/(?<![A-Za-z0-9-])dsh-[a-z0-9-]*deepseek[a-z0-9-]*/g, '')
 }
 
-/** Nombres de las herramientas declaradas al modelo en la sesion mas reciente del directorio de datos. */
-function declaredTools() {
+/** Registros de sesion del directorio de datos, del mas reciente al mas antiguo. */
+function sessionLogs() {
   const logs = []
   const walk = (dir) => {
     for (const name of readdirSync(dir)) {
@@ -70,6 +72,11 @@ function declaredTools() {
   }
   walk(join(home, 'sessions'))
   logs.sort((a, b) => b[0] - a[0])
+  return logs.map(([, path]) => zstdDecompressSync(readFileSync(path)).toString('utf8'))
+}
+
+/** Nombres de las herramientas declaradas al modelo en la sesion mas reciente del directorio de datos. */
+function declaredTools() {
   const names = new Set()
   const visit = (value) => {
     if (Array.isArray(value)) value.forEach(visit)
@@ -78,7 +85,7 @@ function declaredTools() {
       Object.values(value).forEach(visit)
     }
   }
-  for (const line of zstdDecompressSync(readFileSync(logs[0][1])).toString('utf8').split('\n')) {
+  for (const line of (sessionLogs()[0] ?? '').split('\n')) {
     if (!line.includes('"request/header"')) continue
     visit(JSON.parse(line))
   }
@@ -123,7 +130,8 @@ try {
     if (foreign.length) problems.push(`herramientas de DeepSeek ofrecidas al modelo: ${foreign.join(', ')}`)
     if (tools.includes('web_search')) problems.push('se ofrece web_search sin ningun buscador montado')
     if (tools.length && !tools.includes('web_fetch')) problems.push('falta web_fetch')
-    if (tools.length && !foreign.length && !tools.includes('web_search') && tools.includes('web_fetch')) done.push(`herramientas: ${tools.length} declaradas, ninguna de DeepSeek, sin web_search, con web_fetch`)
+    if (tools.length && !tools.includes('workflow')) problems.push('falta workflow')
+    if (tools.length && !foreign.length && !tools.includes('web_search') && tools.includes('web_fetch') && tools.includes('workflow')) done.push(`herramientas: ${tools.length} declaradas, ninguna de DeepSeek, sin web_search, con web_fetch y workflow`)
   }
 
   // 3. Con un buscador de terceros montado, la busqueda web aparece. La clave es falsa: no se llama al buscador.
@@ -140,7 +148,25 @@ try {
     else done.push(`${id}: al montarlo se ofrece web_search`)
   }
 
-  // 4. La interfaz web arranca y sirve la marca.
+  // 4. Workflow de extremo a extremo. El modelo simulado pide `workflow` en la primera peticion y responde texto
+  //    despues: al subagente que lanza el guion y a la tarea, al recibir el resultado. Esta maquina puede no tener
+  //    sandbox (bubblewrap o Landlock): el guion corre como danger-full-access, que no lo necesita.
+  const CHILD = 'RESPUESTA-DEL-SUBAGENTE-2718'
+  const flowPort = await freePort()
+  const flowArguments = JSON.stringify({ script: "return { hijo: await agent('Responde con una frase.') }", meta: { name: 'humo', description: 'Prueba de humo de workflow' } })
+  const flowModel = await launch(['--import', 'tsx', 'packages/test-support/llm-mock-server/src/bin.ts', '--port', String(flowPort), '--sequence', 'tool_call_success,success', '--repeat-last', '--success-text', CHILD, '--tool-name', 'workflow', '--tool-arguments', flowArguments], { ready: /"type":"ready"/, timeoutMs: 60_000 })
+  if (!flowModel.match) problems.push(`workflow: el modelo simulado no arranco: ${flowModel.stderr.trim().split('\n').at(-1) ?? 'sin salida'}`)
+  else {
+    const flowOverlay = join(scratch, 'workflow.yml')
+    writeFileSync(flowOverlay, readFileSync(overlay, 'utf8').replace(`127.0.0.1:${modelPort}`, `127.0.0.1:${flowPort}`))
+    const flow = await launch(['--import', 'tsx/esm', 'apps/cli/src/bin.ts', '--profile', 'headless', '--patch', flowOverlay, 'Usa workflow.'], { timeoutMs: 240_000, env: { DSH_PERMISSION_MODE: 'danger-full-access' } })
+    const returned = sessionLogs().some((log) => log.split('\n').some((line) => line.includes('"tool/result"') && line.includes('hijo') && line.includes(CHILD)))
+    if (flow.code !== 0) problems.push(`workflow: la tarea no termina (salida ${flow.timedOut ? 'agotada' : flow.code}): ${flow.stderr.trim().split('\n').at(-1) ?? ''}`)
+    else if (!returned) problems.push('workflow: la respuesta del subagente no vuelve en el resultado de la herramienta')
+    else done.push('workflow: el modelo lo llama, el guion lanza un subagente y su respuesta vuelve como resultado')
+  }
+
+  // 5. La interfaz web arranca y sirve la marca.
   const web = await launch(['--import', 'tsx/esm', 'apps/cli/src/bin.ts', '--profile', 'web', '--patch', overlay, '--no-open', '--port', String(await freePort())], { ready: /dsh web: (http:\/\/[^\s]+)/, timeoutMs: 180_000 })
   if (!web.match) problems.push(`web: no arranco (${web.timedOut ? 'tiempo agotado' : `salida ${web.code}`}): ${web.stderr.trim().split('\n').at(-1) ?? ''}`)
   else {

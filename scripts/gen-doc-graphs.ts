@@ -81,6 +81,7 @@ const GROUP_ORDER = [
   'compact',
   'subagent',
   'tasks',
+  'workflow',
   'web',
   'webhook',
   'spill',
@@ -1095,8 +1096,8 @@ const SERVICE_ROLES: ServiceRole[] = [
     title: 'PTC execution seam',
     mode: 'seam',
     implementations: ['ptc-runtime-node'],
-    consumers: ['tool-registry-ptc'],
-    note: 'Runs programs with asynchronous Host bindings. The PTC tool registry binds the tools available to the agent.',
+    consumers: ['tool-registry-ptc', 'workflow-ptc'],
+    note: 'Runs programs with asynchronous Host bindings. The PTC tool registry binds the tools available to the agent, and workflow-ptc runs workflow scripts.',
   },
   {
     key: 'fs',
@@ -1124,7 +1125,7 @@ const SERVICE_ROLES: ServiceRole[] = [
     mode: 'seam',
     implementations: ['subagent-spawn-in-process', 'subagent-fork-in-process', 'subagent-acp', 'subagent-codex', 'subagent-claude-code', 'subagent-dsh-sdk'],
     consumers: ['tool-subagent', 'tool-subagent-control'],
-    note: 'Providers prepare local children or execute external tasks. One activation manager owns both lifecycles. The delegation tool selects a backend, and control tools deliver local follow-ups.',
+    note: 'Providers prepare local children or execute external tasks. One activation manager owns both lifecycles. The delegation tool selects a backend, control tools deliver local follow-ups, and workflows await activation results.',
   },
   {
     key: 'speechToText',
@@ -1225,6 +1226,15 @@ const SERVICE_ROLES: ServiceRole[] = [
     mode: 'core',
     consumers: ['client-hmr'],
     note: 'Composes the __DSH_BOOT__ entry graph from an incremental dsh.client scan, serves plugin bundles, and notifies rebuilt/graph-changed subscribers.',
+  },
+  {
+    key: 'workflowEngine',
+    pkg: 'workflow',
+    title: 'Workflow script engine',
+    mode: 'seam',
+    implementations: ['workflow-ptc'],
+    consumers: ['tool-workflow'],
+    note: 'One engine per context, as in bash, with no named-provider registry; the workflow tool starts runs whose agent() calls fan out through ctx.subagents.',
   },
   {
     key: 'webhookRuntime',
