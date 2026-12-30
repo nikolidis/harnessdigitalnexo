@@ -1,7 +1,7 @@
 # Actualizar Digital Nexo desde DeepSeek Harness
 
 Procedimiento probado: es el que llevó esta distribución de `dsh-v0.2.2-rc.1` a
-`dsh-v0.4.0-rc.1`, versión a versión. La versión que hay ahora está en
+`dsh-v0.4.0-rc.2`, versión a versión. La versión que hay ahora está en
 [`UPSTREAM`](UPSTREAM).
 
 ## Reglas
@@ -280,7 +280,7 @@ marcha el flujo `Escritorio` en GitHub (unos 20 minutos), que se revisa en el pa
 ### 7. Pruebas, comparadas con el original
 
 ```sh
-node_modules/.bin/vitest run --reporter=json --outputFile=/tmp/dn-tests.json   # una hora (73.933 pruebas en la 0.4.0-rc.1)
+node_modules/.bin/vitest run --reporter=json --outputFile=/tmp/dn-tests.json   # unos 50 minutos (74.190 pruebas en la 0.4.0-rc.2)
 ```
 
 La batería del original no sale limpia fuera de su integración continua: en la
@@ -309,7 +309,10 @@ la de `apps/desktop/tests/prepare-runtime-patches.spec.ts`: suelta tarda de 3,5 
 de sus 5 s, aquí y en el original; en la `0.4.0-rc.1`, dos de
 `ui-sidebar-documentpreview/tests/text-preview.client.spec.tsx`, que esperan 1 s a que
 cargue el visor de código: suelta pasa entera, y junto a otros cuatro ficheros falla
-también en el original). Si suelto sigue fallando, repetirlo también
+también en el original; en la `0.4.0-rc.2`, una de ese mismo fichero y la de
+`packages/shell/tool-bash/tests/exec-host.spec.ts` que mira que el grupo de procesos de
+un trabajo en segundo plano ya no existe al darlo por terminado: sueltas pasan 3 de 3).
+Si suelto sigue fallando, repetirlo también
 suelto en el original, varias veces: hay pruebas de procesos y señales que en esta
 máquina fallan en los dos y en la pasada conjunta del original pueden pasar (en la
 `0.3.0-rc.4`, la de `SIGTERM` de
@@ -343,7 +346,9 @@ git worktree remove --force /tmp/original
 ```
 
 Subida la rama, esperar al flujo `Escritorio` de su último commit (empaqueta Windows y
-Linux, los instala, recorre la interfaz y los desinstala):
+Linux, los instala, recorre la interfaz y los desinstala). Un commit que solo cambie
+documentación o pruebas no lo lanza (`paths-ignore` de `escritorio.yml`): entonces vale el
+del último commit de la rama que sí lo lanzó.
 
 ```sh
 gh api "repos/nikolidis/harnessdigitalnexo/actions/runs?branch=actualizacion/<nueva>&per_page=1" \
