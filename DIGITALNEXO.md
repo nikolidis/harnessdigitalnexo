@@ -4,7 +4,7 @@ Esta es una distribución de [DeepSeek Harness](https://github.com/deepseek-ai/d
 (`dsh`) con la marca Digital Nexo y sin los servicios de DeepSeek. El motor es el
 del proyecto original, licencia MIT, sin tocar su arquitectura.
 
-- **Base:** etiqueta `dsh-v0.4.0-rc.1`, commit `a27af8b2726eccfcbdbffc1c79b5100248bb81bc`
+- **Base:** etiqueta `dsh-v0.4.0-rc.2`, commit `29eacede0b60be1d4943f53ab40854d55a207ffd`
   (la versión vigente está siempre en [`digitalnexo/UPSTREAM`](digitalnexo/UPSTREAM)).
 - **Rama `upstream`:** el original en esa etiqueta, sin ningún cambio nuestro salvo
   que no lleva `.github/workflows` (son la integración continua de DeepSeek: aquí no
